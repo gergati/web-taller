@@ -1,0 +1,23 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Cotizador from "../components/Cotizador.astro";
+---
+
+<Layout
+    title="Pedir presupuesto | Taller de Herrería en Bahía Blanca"
+    description="Cotizá portones, rejas, pérgolas, muebles y arreglos de soldadura en Bahía Blanca."
+>
+    <main class="px-4 py-12">
+        <div class="mx-auto mb-8 max-w-2xl text-center">
+            <h1 class="text-3xl font-bold tracking-tight text-neutral-900">
+                Pedí tu presupuesto
+            </h1>
+            <p class="mt-2 text-neutral-600">
+                Respondé 4 preguntas rápidas y te atendemos directo por
+                WhatsApp.
+            </p>
+        </div>
+
+        <Cotizador whatsapp="5492914000000" />
+    </main>
+</Layout>

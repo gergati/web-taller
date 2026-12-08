@@ -1,0 +1,713 @@
+---
+type WorkKey =
+    "porton" | "rejas" | "pergola" | "mueble" | "canasto" | "arreglo" | "otro";
+
+interface Props {
+    whatsapp?: string;
+    trabajoInicial?: WorkKey;
+}
+
+const { whatsapp = "5492915051269", trabajoInicial } = Astro.props;
+---
+
+<section
+    id="cotizador-app"
+    data-whatsapp={whatsapp}
+    data-initial={trabajoInicial ?? ""}
+    class="mx-auto max-w-2xl rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8"
+>
+    <!-- Barra de progreso -->
+    <div class="mb-6">
+        <div class="mb-2 flex items-center justify-between text-xs font-medium text-neutral-500">
+            <span id="step-label">Paso 1 de 4</span>
+            <span id="step-percent">25%</span>
+        </div>
+        <div class="h-2 w-full overflow-hidden rounded-full bg-neutral-100">
+            <div
+                id="progress-bar"
+                class="h-full w-1/4 bg-amber-600 transition-all duration-300"
+            ></div>
+        </div>
+    </div>
+
+    <!-- PASO 1: Tipo de trabajo -->
+    <div data-step="1" class="step-panel">
+        <h2 class="mb-1 text-xl font-bold text-neutral-900">
+            ¿Qué trabajo necesitás hacer?
+        </h2>
+        <p class="mb-5 text-sm text-neutral-500">
+            Elegí una opción para armar tu presupuesto.
+        </p>
+
+        <div
+            id="work-options"
+            class="grid grid-cols-1 gap-3 sm:grid-cols-2"
+        ></div>
+    </div>
+
+    <!-- PASO 2: Detalles condicionales -->
+    <div data-step="2" class="step-panel hidden">
+        <h2 id="step2-title" class="mb-1 text-xl font-bold text-neutral-900">
+            Detalles del trabajo
+        </h2>
+        <p class="mb-5 text-sm text-neutral-500">
+            Seleccioná las características principales.
+        </p>
+
+        <div id="dynamic-questions" class="space-y-6"></div>
+    </div>
+
+    <!-- PASO 3: Medidas -->
+    <div data-step="3" class="step-panel hidden">
+        <h2 class="mb-1 text-xl font-bold text-neutral-900">
+            Medidas aproximadas
+        </h2>
+        <p class="mb-5 text-sm text-neutral-500">
+            No hace falta que sean exactas, es solo para estimar materiales.
+        </p>
+
+        <div id="measures-inputs" class="grid grid-cols-2 gap-4">
+            <div>
+                <label
+                    id="label-dim1"
+                    for="dim1"
+                    class="mb-1.5 block text-sm font-medium text-neutral-700"
+                >
+                    Ancho (metros)
+                </label>
+                <input
+                    id="dim1"
+                    type="text"
+                    inputmode="decimal"
+                    placeholder="Ej: 2.50"
+                    class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-sm focus:border-amber-600 focus:outline-none"
+                />
+            </div>
+            <div>
+                <label
+                    id="label-dim2"
+                    for="dim2"
+                    class="mb-1.5 block text-sm font-medium text-neutral-700"
+                >
+                    Alto (metros)
+                </label>
+                <input
+                    id="dim2"
+                    type="text"
+                    inputmode="decimal"
+                    placeholder="Ej: 2.00"
+                    class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-sm focus:border-amber-600 focus:outline-none"
+                />
+            </div>
+        </div>
+
+        <label class="mt-4 flex cursor-pointer items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm text-neutral-700 hover:bg-neutral-100">
+            <input
+                id="no-measures"
+                type="checkbox"
+                class="h-4 w-4 accent-amber-600"
+            />
+            <span>Todavía no medí / Necesito que pasen a tomar medidas</span>
+        </label>
+    </div>
+
+    <!-- PASO 4: Colocación, zona y cierre -->
+    <div data-step="4" class="step-panel hidden">
+        <h2 class="mb-1 text-xl font-bold text-neutral-900">Últimos datos</h2>
+        <p class="mb-5 text-sm text-neutral-500">
+            Con esto ya te podemos pasar un presupuesto más preciso.
+        </p>
+
+        <div class="space-y-5">
+            <div id="install-group">
+                <span class="mb-2 block text-sm font-medium text-neutral-700">
+                    ¿Necesitás colocación?
+                </span>
+                <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                    {[
+                        "Sí, con colocación",
+                        "No, retiro en taller",
+                        "Solo envío a domicilio",
+                    ].map((opt) => (
+                        <button
+                            type="button"
+                            data-install={opt}
+                            class="install-btn rounded-xl border border-neutral-200 px-3 py-3 text-center text-sm font-medium text-neutral-700 transition hover:border-amber-600"
+                        >
+                            {opt}
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            <div>
+                <label
+                    for="zona"
+                    class="mb-1.5 block text-sm font-medium text-neutral-700"
+                >
+                    Barrio o zona
+                </label>
+                <input
+                    id="zona"
+                    type="text"
+                    placeholder="Ej: Centro, Villa Mitre, Universitario..."
+                    class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-sm focus:border-amber-600 focus:outline-none"
+                />
+            </div>
+
+            <div>
+                <label
+                    for="nota"
+                    class="mb-1.5 block text-sm font-medium text-neutral-700"
+                >
+                    Detalle extra{" "}
+                    <span class="font-normal text-neutral-400">(opcional)</span>
+                </label>
+                <textarea
+                    id="nota"
+                    rows="2"
+                    placeholder="Ej: Para automatizar, mismo estilo que las rejas actuales..."
+                    class="w-full rounded-xl border border-neutral-300 px-4 py-3 text-sm focus:border-amber-600 focus:outline-none"
+                ></textarea>
+            </div>
+
+            <p class="rounded-xl bg-amber-50 p-3 text-xs text-amber-900">
+                Si tenés una foto del lugar o un diseño de referencia, podés
+                adjuntarla apenas se abra el chat de WhatsApp.
+            </p>
+        </div>
+    </div>
+
+    <!-- Error -->
+    <p id="form-error" class="mt-4 hidden text-sm font-medium text-red-600"></p>
+
+    <!-- Navegación -->
+    <div class="mt-6 flex items-center justify-between border-t border-neutral-100 pt-5">
+        <button
+            id="btn-prev"
+            type="button"
+            class="invisible rounded-xl px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100"
+        >
+            ← Volver
+        </button>
+
+        <button
+            id="btn-next"
+            type="button"
+            class="hidden rounded-xl bg-neutral-900 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-800"
+        >
+            Siguiente →
+        </button>
+
+        <button
+            id="btn-whatsapp"
+            type="button"
+            class="hidden rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700"
+        >
+            Enviar consulta por WhatsApp
+        </button>
+    </div>
+</section>
+
+<script>
+    type WorkKey =
+        | "porton"
+        | "rejas"
+        | "pergola"
+        | "mueble"
+        | "canasto"
+        | "arreglo"
+        | "otro";
+
+    interface Question {
+        key: string;
+        label: string;
+        options: string[];
+    }
+
+    interface WorkConfig {
+        label: string;
+        dims?: [string, string];
+        skipMeasures?: boolean;
+        skipInstall?: boolean;
+        questions: Question[];
+    }
+
+    const WORKS: Record<WorkKey, WorkConfig> = {
+        porton: {
+            label: "Portón",
+            dims: ["Ancho (metros)", "Alto (metros)"],
+            questions: [
+                {
+                    key: "apertura",
+                    label: "Tipo de apertura",
+                    options: [
+                        "Corredizo",
+                        "De abrir (batiente)",
+                        "Levadizo",
+                        "Puerta peatonal",
+                    ],
+                },
+                {
+                    key: "diseno",
+                    label: "Diseño preferido",
+                    options: [
+                        "Ciego (chapa)",
+                        "Reja (barrotes / caño)",
+                        "Combinado con madera",
+                        "A definir",
+                    ],
+                },
+            ],
+        },
+        rejas: {
+            label: "Rejas / Protecciones",
+            dims: ["Ancho (metros)", "Alto (metros)"],
+            questions: [
+                {
+                    key: "ubicacion",
+                    label: "¿Dónde va colocada?",
+                    options: [
+                        "Ventana",
+                        "Puerta reja",
+                        "Frente o cerco",
+                        "Balcón o escalera",
+                    ],
+                },
+                {
+                    key: "estilo",
+                    label: "Estilo",
+                    options: [
+                        "Clásica (hierro macizo)",
+                        "Moderna (caño horizontal)",
+                        "A definir",
+                    ],
+                },
+            ],
+        },
+        pergola: {
+            label: "Pérgola o techo",
+            dims: ["Largo (metros)", "Ancho (metros)"],
+            questions: [
+                {
+                    key: "estructura",
+                    label: "Tipo de cubierta",
+                    options: [
+                        "Solo estructura de hierro",
+                        "Con chapa o policarbonato",
+                        "Para cubrir con madera o caña",
+                    ],
+                },
+                {
+                    key: "apoyo",
+                    label: "Apoyo",
+                    options: [
+                        "Amurada a la pared",
+                        "Independiente (4 columnas)",
+                    ],
+                },
+            ],
+        },
+        mueble: {
+            label: "Mueble de hierro y madera",
+            dims: ["Largo (metros)", "Ancho (metros)"],
+            questions: [
+                {
+                    key: "tipo",
+                    label: "Tipo de mueble",
+                    options: [
+                        "Mesa comedor",
+                        "Mesa ratona / arrime",
+                        "Escritorio",
+                        "Estantería / rack",
+                        "Otro",
+                    ],
+                },
+                {
+                    key: "terminacion",
+                    label: "Terminación",
+                    options: [
+                        "Mueble completo (hierro + madera)",
+                        "Solo estructura de hierro",
+                    ],
+                },
+            ],
+        },
+        canasto: {
+            label: "Canasto / Parrilla",
+            dims: ["Ancho (cm o m)", "Profundidad (cm o m)"],
+            questions: [
+                {
+                    key: "producto",
+                    label: "¿Qué producto buscás?",
+                    options: [
+                        "Canasto de basura con pie",
+                        "Canasto para amurar",
+                        "Parrilla o herraje",
+                        "Chulengo",
+                    ],
+                },
+            ],
+        },
+        arreglo: {
+            label: "Arreglo o soldadura",
+            skipMeasures: true,
+            skipInstall: true,
+            questions: [
+                {
+                    key: "tipo",
+                    label: "¿Qué hay que reparar?",
+                    options: [
+                        "Bisagra o cerradura",
+                        "Portón o reja",
+                        "Refuerzo estructural",
+                        "Otra soldadura",
+                    ],
+                },
+                {
+                    key: "modalidad",
+                    label: "Modalidad",
+                    options: [
+                        "Puedo llevarlo al taller",
+                        "Necesito que vengan a domicilio",
+                    ],
+                },
+            ],
+        },
+        otro: {
+            label: "Otro proyecto a medida",
+            dims: ["Ancho / Largo aprox.", "Alto aprox."],
+            questions: [],
+        },
+    };
+
+    const isWorkKey = (val: string): val is WorkKey => val in WORKS;
+
+    const root = document.getElementById("cotizador-app");
+    if (root) {
+        const whatsapp = root.dataset.whatsapp ?? "";
+        const initialWork = root.dataset.initial ?? "";
+
+        const state: {
+            step: number;
+            workKey: WorkKey | "";
+            details: Record<string, string>;
+            noMeasures: boolean;
+            install: string;
+        } = {
+            step: 1,
+            workKey: "",
+            details: {},
+            noMeasures: false,
+            install: "",
+        };
+
+        const panels = root.querySelectorAll<HTMLElement>(".step-panel");
+        const workOptionsEl = root.querySelector<HTMLElement>("#work-options");
+        const dynamicQuestionsEl =
+            root.querySelector<HTMLElement>("#dynamic-questions");
+        const step2Title = root.querySelector<HTMLElement>("#step2-title");
+        const labelDim1 = root.querySelector<HTMLElement>("#label-dim1");
+        const labelDim2 = root.querySelector<HTMLElement>("#label-dim2");
+        const dim1Input = root.querySelector<HTMLInputElement>("#dim1");
+        const dim2Input = root.querySelector<HTMLInputElement>("#dim2");
+        const noMeasuresCheck =
+            root.querySelector<HTMLInputElement>("#no-measures");
+        const installGroup = root.querySelector<HTMLElement>("#install-group");
+        const installBtns =
+            root.querySelectorAll<HTMLButtonElement>(".install-btn");
+        const zonaInput = root.querySelector<HTMLInputElement>("#zona");
+        const notaInput = root.querySelector<HTMLTextAreaElement>("#nota");
+        const errorEl = root.querySelector<HTMLElement>("#form-error");
+        const btnPrev = root.querySelector<HTMLButtonElement>("#btn-prev");
+        const btnNext = root.querySelector<HTMLButtonElement>("#btn-next");
+        const btnWhatsapp =
+            root.querySelector<HTMLButtonElement>("#btn-whatsapp");
+        const stepLabel = root.querySelector<HTMLElement>("#step-label");
+        const stepPercent = root.querySelector<HTMLElement>("#step-percent");
+        const progressBar = root.querySelector<HTMLElement>("#progress-bar");
+
+        if (
+            workOptionsEl &&
+            dynamicQuestionsEl &&
+            step2Title &&
+            labelDim1 &&
+            labelDim2 &&
+            dim1Input &&
+            dim2Input &&
+            noMeasuresCheck &&
+            installGroup &&
+            zonaInput &&
+            notaInput &&
+            errorEl &&
+            btnPrev &&
+            btnNext &&
+            btnWhatsapp &&
+            stepLabel &&
+            stepPercent &&
+            progressBar
+        ) {
+            const getCurrentWork = (): WorkConfig | undefined =>
+                state.workKey ? WORKS[state.workKey] : undefined;
+
+            const showError = (msg: string) => {
+                errorEl.textContent = msg;
+                errorEl.classList.toggle("hidden", !msg);
+            };
+
+            const getFlowSteps = (): number[] => {
+                const work = getCurrentWork();
+                if (!work) return [1, 2, 3, 4];
+                const steps = [1];
+                if (work.questions.length > 0) steps.push(2);
+                if (!work.skipMeasures) steps.push(3);
+                steps.push(4);
+                return steps;
+            };
+
+            const renderWorkOptions = () => {
+                workOptionsEl.innerHTML = (
+                    Object.entries(WORKS) as [WorkKey, WorkConfig][]
+                )
+                    .map(
+                        ([key, item]) => `
+            <button
+              type="button"
+              data-work="${key}"
+              class="work-card rounded-xl border p-4 text-left text-sm font-semibold transition ${
+                  state.workKey === key
+                      ? "border-amber-600 bg-amber-50 text-amber-950"
+                      : "border-neutral-200 text-neutral-800 hover:border-amber-500 hover:bg-neutral-50"
+              }"
+            >
+              ${item.label}
+            </button>`,
+                    )
+                    .join("");
+
+                workOptionsEl
+                    .querySelectorAll<HTMLButtonElement>(".work-card")
+                    .forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            const key = btn.dataset.work ?? "";
+                            if (isWorkKey(key)) {
+                                if (state.workKey !== key) {
+                                    state.workKey = key;
+                                    state.details = {};
+                                }
+                                goNext();
+                            }
+                        });
+                    });
+            };
+
+            const renderStep2 = () => {
+                const work = getCurrentWork();
+                if (!work) return;
+
+                step2Title.textContent = work.label;
+                dynamicQuestionsEl.innerHTML = work.questions
+                    .map(
+                        (q) => `
+            <div>
+              <span class="mb-2 block text-sm font-medium text-neutral-700">${q.label}</span>
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                ${q.options
+                    .map(
+                        (opt) => `
+                  <button
+                    type="button"
+                    data-qkey="${q.key}"
+                    data-qval="${opt}"
+                    class="detail-btn rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
+                        state.details[q.key] === opt
+                            ? "border-amber-600 bg-amber-50 text-amber-950"
+                            : "border-neutral-200 text-neutral-700 hover:border-amber-500"
+                    }"
+                  >
+                    ${opt}
+                  </button>`,
+                    )
+                    .join("")}
+              </div>
+            </div>`,
+                    )
+                    .join("");
+
+                dynamicQuestionsEl
+                    .querySelectorAll<HTMLButtonElement>(".detail-btn")
+                    .forEach((btn) => {
+                        btn.addEventListener("click", () => {
+                            const qkey = btn.dataset.qkey;
+                            const qval = btn.dataset.qval;
+                            if (qkey && qval) {
+                                state.details[qkey] = qval;
+                                showError("");
+                                renderStep2();
+                            }
+                        });
+                    });
+            };
+
+            const updateUI = () => {
+                showError("");
+                const flow = getFlowSteps();
+                const currentIndex = flow.indexOf(state.step);
+                const pct = Math.round(
+                    ((currentIndex + 1) / flow.length) * 100,
+                );
+
+                stepLabel.textContent = `Paso ${currentIndex + 1} de ${flow.length}`;
+                stepPercent.textContent = `${pct}%`;
+                progressBar.style.width = `${pct}%`;
+
+                panels.forEach((p) => {
+                    p.classList.toggle(
+                        "hidden",
+                        Number(p.dataset.step) !== state.step,
+                    );
+                });
+
+                btnPrev.classList.toggle("invisible", currentIndex === 0);
+                btnNext.classList.toggle(
+                    "hidden",
+                    state.step === 1 || state.step === 4,
+                );
+                btnWhatsapp.classList.toggle("hidden", state.step !== 4);
+
+                const work = getCurrentWork();
+                if (state.step === 1) renderWorkOptions();
+                if (state.step === 2 && work) renderStep2();
+                if (state.step === 3 && work?.dims) {
+                    labelDim1.textContent = work.dims[0];
+                    labelDim2.textContent = work.dims[1];
+                }
+                if (state.step === 4 && work) {
+                    installGroup.classList.toggle(
+                        "hidden",
+                        Boolean(work.skipInstall),
+                    );
+                }
+            };
+
+            const validateStep = (): boolean => {
+                const work = getCurrentWork();
+                if (!work) return false;
+
+                if (state.step === 2) {
+                    const missing = work.questions.find(
+                        (q) => !state.details[q.key],
+                    );
+                    if (missing) {
+                        showError(
+                            `Seleccioná una opción en "${missing.label}".`,
+                        );
+                        return false;
+                    }
+                }
+                if (state.step === 3 && !state.noMeasures) {
+                    if (!dim1Input.value.trim() && !dim2Input.value.trim()) {
+                        showError(
+                            "Ingresá medidas aproximadas o marcá que todavía no mediste.",
+                        );
+                        return false;
+                    }
+                }
+                if (state.step === 4) {
+                    if (!work.skipInstall && !state.install) {
+                        showError("Indicá si necesitás colocación o retiro.");
+                        return false;
+                    }
+                    if (!zonaInput.value.trim()) {
+                        showError(
+                            "Indicá tu barrio o zona para calcular traslado.",
+                        );
+                        return false;
+                    }
+                }
+                return true;
+            };
+
+            const goNext = () => {
+                if (!validateStep()) return;
+                const flow = getFlowSteps();
+                const idx = flow.indexOf(state.step);
+                if (idx < flow.length - 1) {
+                    state.step = flow[idx + 1];
+                    updateUI();
+                }
+            };
+
+            const goPrev = () => {
+                const flow = getFlowSteps();
+                const idx = flow.indexOf(state.step);
+                if (idx > 0) {
+                    state.step = flow[idx - 1];
+                    updateUI();
+                }
+            };
+
+            noMeasuresCheck.addEventListener("change", () => {
+                state.noMeasures = noMeasuresCheck.checked;
+                dim1Input.disabled = state.noMeasures;
+                dim2Input.disabled = state.noMeasures;
+                dim1Input.classList.toggle("bg-neutral-100", state.noMeasures);
+                dim2Input.classList.toggle("bg-neutral-100", state.noMeasures);
+                showError("");
+            });
+
+            installBtns.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    state.install = btn.dataset.install ?? "";
+                    installBtns.forEach((b) => {
+                        const active = b === btn;
+                        b.classList.toggle("border-amber-600", active);
+                        b.classList.toggle("bg-amber-50", active);
+                        b.classList.toggle("text-amber-950", active);
+                    });
+                    showError("");
+                });
+            });
+
+            btnNext.addEventListener("click", goNext);
+            btnPrev.addEventListener("click", goPrev);
+
+            btnWhatsapp.addEventListener("click", () => {
+                if (!validateStep()) return;
+                const work = getCurrentWork();
+                if (!work) return;
+
+                const detailsText = Object.values(state.details).join(" - ");
+                const measuresText = state.noMeasures
+                    ? "Todavía no medí (coordinar visita)"
+                    : `${dim1Input.value.trim() || "?"} x ${dim2Input.value.trim() || "?"}`;
+
+                const lines = [
+                    "¡Hola! Te consulto desde la web para pedir un presupuesto:",
+                    "",
+                    `*Trabajo:* ${work.label}`,
+                    detailsText ? `*Detalle:* ${detailsText}` : null,
+                    !work.skipMeasures
+                        ? `*Medidas aprox.:* ${measuresText}`
+                        : null,
+                    !work.skipInstall ? `*Colocación:* ${state.install}` : null,
+                    `*Zona:* ${zonaInput.value.trim()}`,
+                    notaInput.value.trim()
+                        ? `*Nota:* ${notaInput.value.trim()}`
+                        : null,
+                ].filter((line): line is string => line !== null);
+
+                const url = `https://wa.me/${whatsapp}?text=${encodeURIComponent(lines.join("\n"))}`;
+                window.open(url, "_blank", "noopener,noreferrer");
+            });
+
+            if (isWorkKey(initialWork)) {
+                state.workKey = initialWork;
+                const flow = getFlowSteps();
+                state.step = flow[1] ?? 1;
+            }
+
+            updateUI();
+        }
+    }
+</script>
