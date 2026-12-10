@@ -1,6 +1,7 @@
 ---
 import Layout from "../layouts/Layout.astro";
 import Cotizador from "../components/Cotizador.astro";
+const { whatsapp = "5492915051269", trabajoInicial } = Astro.props;
 ---
 
 <Layout
@@ -18,6 +19,6 @@ import Cotizador from "../components/Cotizador.astro";
             </p>
         </div>
 
-        <Cotizador whatsapp="5492914000000" trabajoInicial="porton" />
+        <Cotizador whatsapp={whatsapp} trabajoInicial={trabajoInicial} />
     </main>
 </Layout>
